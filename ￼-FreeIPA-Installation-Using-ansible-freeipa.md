@@ -1,4 +1,3 @@
-# ￼FreeIPA Installation Using ansible-freeipa
 
 ## 1) Agenda
 * Project goals
