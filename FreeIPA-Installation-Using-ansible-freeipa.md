@@ -55,11 +55,13 @@
 
 ## 6) Client Inventory File
 
-    # Example minimal inventory file using full auto-detection
-    [ipaclients]
-    ipaclient.ipadomain.com
-    
-    # ipaclient_password can be provided by a Vault-protected file
+```ini
+# Example minimal inventory file using full auto-detection
+[ipaclients]
+ipaclient.ipadomain.com
+
+# ipaclient_password can be provided by a Vault-protected file
+```
 
 Variable | Description
 ---------|------------
@@ -81,29 +83,33 @@ Variable | Description
 ## 7) Client Playbooks
 install-client.yml
 
-    ---
-    - name: Playbook to configure IPA clients with username/password
-      hosts: ipaclients
-      become: true
-      vars_files:
-      - playbook_sensitive_data.yml
-    
-      roles:
-      - role: ipaclient
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA clients with username/password
+  hosts: ipaclients
+  become: true
+  vars_files:
+  - playbook_sensitive_data.yml
+
+  roles:
+  - role: ipaclient
+    state: present
+```
 
 uninstall-client.yml
 
-    ---
-    - name: Playbook to configure IPA clients with username/password
-      hosts: ipaclients
-      become: true
-      vars_files:
-      - playbook_sensitive_data.yml
-    
-      roles:
-      - role: ipaclient
-        state: absent
+```yaml
+---
+- name: Playbook to configure IPA clients with username/password
+  hosts: ipaclients
+  become: true
+  vars_files:
+  - playbook_sensitive_data.yml
+
+  roles:
+  - role: ipaclient
+    state: absent
+```
 
 ## 8) FreeIPA Server Installation Steps
 * Domain discovery and validation of parameters
@@ -125,16 +131,18 @@ uninstall-client.yml
 
 ## 9) Server Inventory File
 
-    # Example minimal server inventory file
-    [ipaserver]
-    ipaserver.ipadomain.com
-    
-    [ipaserver:vars]
-    ipaserver_domain=ipadomain.com
-    ipaserver_realm=IPADOMAIN.COM
-    # Passwords can be provided by a Vault-protected file
-    ipaadmin_password=SomePassword1
-    ipadm_password=SomePassword2
+```ini
+# Example minimal server inventory file
+[ipaserver]
+ipaserver.ipadomain.com
+
+[ipaserver:vars]
+ipaserver_domain=ipadomain.com
+ipaserver_realm=IPADOMAIN.COM
+# Passwords can be provided by a Vault-protected file
+ipaadmin_password=SomePassword1
+ipadm_password=SomePassword2
+```
 
 Variable | Description
 ---------|------------
@@ -153,25 +161,29 @@ Variable | Description
 ## 10) Server Playbooks
 install-server.yml
 
-    ---
-    - name: Playbook to configure IPA server
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA server
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: present
+```
 
 uninstall-server.yml
 
-    ---
-    - name: Playbook to unconfigure IPA server
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: absent
+```yaml
+---
+- name: Playbook to unconfigure IPA server
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: absent
+```
 
 ## 11) FreeIPA Replica Installation Steps
 
@@ -182,16 +194,18 @@ uninstall-server.yml
 
 ## 12) Replica Inventory File
 
-    # Example minimal replica inventory file
-    [ipaservers]
-    ipaserver.ipadomain.com
-    
-    [ipareplicas]
-    ipareplica1.ipadomain.com
-    
-    [ipareplicas:vars]
-    ipaadmin_password=SomePassword1
-    ipadm_password=SomePassword2
+```ini
+# Example minimal replica inventory file
+[ipaservers]
+ipaserver.ipadomain.com
+
+[ipareplicas]
+ipareplica1.ipadomain.com
+
+[ipareplicas:vars]
+ipaadmin_password=SomePassword1
+ipadm_password=SomePassword2
+```
 
 Variable | Description
 ---------|------------
@@ -212,116 +226,126 @@ ipaclient_mkhomedir | Create users home dir
 
 install-replica.yml
 
-    ---
-    - name: Playbook to configure IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: present
+```
 
 uninstall-replica.yml
 
-    ---
-    - name: Playbook to unconfigure IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: absent
+```yaml
+---
+- name: Playbook to unconfigure IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: absent
+```
 
 ## 14) Cluster Inventory File
 
-    # Example minimal cluster inventory file
-    [ipaserver]
-    ipaserver.ipadomain.com
-    
-    [ipaserver:vars]
-    #ipaserver_setup_dns=yes
-    #ipaserver_auto_forwarders=yes
-    
-    [ipareplicas]
-    ipareplica1.ipadomain.com
-    
-    [ipareplicas:vars]
-    ipaclient_force_join=yes
-    
-    [ipaclients]
-    ipaclient1.ipadomain.com
-    ipaclient2.ipadomain.com
-    ipaclient3.ipadomain.com
-    
-    [ipaclients:vars]
-    #ipaclient_use_otp=yes
-    ipaclient_allow_repair=yes
-    
-    [ipa:children]
-    ipaserver
-    ipareplicas
-    ipaclients
-    
-    [ipa:vars]
-    ipaadmin_password=SomePassword456
-    ipadm_password=SomePassword123
-    ipaserver_domain=ipadomain.com
-    ipaserver_realm=IPADOMAIN.COM
+```ini
+# Example minimal cluster inventory file
+[ipaserver]
+ipaserver.ipadomain.com
+
+[ipaserver:vars]
+#ipaserver_setup_dns=yes
+#ipaserver_auto_forwarders=yes
+
+[ipareplicas]
+ipareplica1.ipadomain.com
+
+[ipareplicas:vars]
+ipaclient_force_join=yes
+
+[ipaclients]
+ipaclient1.ipadomain.com
+ipaclient2.ipadomain.com
+ipaclient3.ipadomain.com
+
+[ipaclients:vars]
+#ipaclient_use_otp=yes
+ipaclient_allow_repair=yes
+
+[ipa:children]
+ipaserver
+ipareplicas
+ipaclients
+
+[ipa:vars]
+ipaadmin_password=SomePassword456
+ipadm_password=SomePassword123
+ipaserver_domain=ipadomain.com
+ipaserver_realm=IPADOMAIN.COM
+```
 
 ## 15) Cluster Playbooks
 
 install-cluster.yml
 
-    ---
-    - name: Install IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: present
-    
-    - name: Install IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: present
-    
-    - name: Install IPA clients
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: present
+```yaml
+---
+- name: Install IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: present
+
+- name: Install IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: present
+
+- name: Install IPA clients
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: present
+```
 
 uninstall-cluster.yml
 
-    ---
-    - name: Uninstall IPA clients
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: absent
-    
-    - name: Uninstall IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: absent
-    
-    - name: Uninstall IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: absent
+```yaml
+---
+- name: Uninstall IPA clients
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: absent
+
+- name: Uninstall IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: absent
+
+- name: Uninstall IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: absent
+```
 
 **Note**: Please remember to register the client IP addresses and FQDN names if DNS will be setup in the IPA server. This needs to be done before the clients are enrolled.
