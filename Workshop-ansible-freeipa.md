@@ -46,44 +46,52 @@
 
 install-server.yml
 
-    ---
-    - name: Playbook to configure IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: present
+```
 
 uninstall-server.yml
 
-    ---
-    - name: Playbook to configure IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: absent
+```yaml
+---
+- name: Playbook to configure IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: absent
+```
 
 ## Server Test 1
 Create hosts.server file to install server with admin and dirman password
 
-    [ipaserver]
-    ipaserver.ipadomain.local
-    
-    [ipaserver:vars]
-    ipaserver_domain=ipadomain.local
-    ipaserver_realm=IPADOMAIN.LOCAL
-    ipaadmin_password=MyAdminPassword
-    ipadm_password=MyDmPassword
-    
-    ipaserver_setup_dns=yes
-    ipaserver_auto_forwarders=yes
+```ini
+[ipaserver]
+ipaserver.ipadomain.local
+
+[ipaserver:vars]
+ipaserver_domain=ipadomain.local
+ipaserver_realm=IPADOMAIN.LOCAL
+ipaadmin_password=MyAdminPassword
+ipadm_password=MyDmPassword
+
+ipaserver_setup_dns=yes
+ipaserver_auto_forwarders=yes
+```
 ￼
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.server install-server.yml 
+```shell
+$ ansible-playbook -vv -i hosts.server install-server.yml 
+```
  
 Verify IPA server installation
 
@@ -91,367 +99,435 @@ Verify IPA server installation
 
 install-client.yml
 
-    ---
-    - name: Playbook to configure IPA clients with username/password
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA clients with username/password
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: present
+```
  
 uninstall-client.yml
 
-    ---
-    - name: Playbook to configure IPA clients with username/password
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: absent
+```yaml
+---
+- name: Playbook to configure IPA clients with username/password
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: absent
+```
 
 ## Client Test 1
 
 Create hosts.client file for full auto-discovery with admin principal and password
 
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    
-    [ipaclients:vars]
-    ipaadmin_principal=admin
-    ipaadmin_password=MyAdminPassword
+```ini
+[ipaclients]
+ipaclient1.ipadomain.local
+
+[ipaclients:vars]
+ipaadmin_principal=admin
+ipaadmin_password=MyAdminPassword
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client install-client.yml
+```shell
+$ ansible-playbook -vv -i hosts.client install-client.yml
+```
 
 ## Client Test 2
 
 Create hosts.client file for full auto-discovery using vault file for admin password
 
-    [ipaclients]
-    ipaclient1.ipadomain.local
+```ini
+[ipaclients]
+ipaclient1.ipadomain.local
+```
 
 Edit install-client.yml
 
-       become: true
-    +  vars_files:
-    +  - playbook_sensitive_data.client.yml
-￼
+```diff
+    become: true
++   vars_files:
++   - playbook_sensitive_data.client.yml
+```
+
 Create vault file playbook_sensitive_data.client.yml
 
-    ipaadmin_password: MyAdminPassword
+```ini
+ipaadmin_password: MyAdminPassword
+```
 
 Encrypt vault file
 
-    $ ansible-vault encrypt playbook_sensitive_data.client.yml
-    New Vault password: 
-    Confirm New Vault password: 
-    Encryption successful
-    $
+```shell
+$ ansible-vault encrypt playbook_sensitive_data.client.yml
+New Vault password: 
+Confirm New Vault password: 
+Encryption successful
+$
+```
 ￼
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```shell
+$ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```
 
 ## Client Test 3
 
 Create hosts.client file for full auto-discovery using vault file for admin password
 
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    
-    [ipaclient:vars]
-    ipaclient_use_otp=yes
+```ini
+[ipaclients]
+ipaclient1.ipadomain.local
+
+[ipaclient:vars]
+ipaclient_use_otp=yes
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```shell
+$ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```
 
 Excerpt from output
 
-    TASK [ipaclient : Install - Get a One-Time Password for client enrollment] ************
-    task path: /root/ansible/ansible-freeip/roles/ipaclient/tasks/install.yml:61
-    changed: [ipaclient1.mine.local -> ipa.mine.local] => {"censored": "the output has been 
-    hidden due to the fact that 'no_log: true' was specified for this result"}
+```ini
+TASK [ipaclient : Install - Get a One-Time Password for client enrollment] ************
+task path: /root/ansible/ansible-freeip/roles/ipaclient/tasks/install.yml:61
+changed: [ipaclient1.mine.local -> ipa.mine.local] => {"censored": "the output has been 
+hidden due to the fact that 'no_log: true' was specified for this result"}
+```
 
 ## Client Test 4
 
 Create hosts.client file for full auto-discovery using vault file for admin password
 
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    
-    [ipaservers]
-    ipa.ipadomain.local
-    
-    [ipaclient:vars]
-    ipaclient_use_otp=yes
-￼
+```ini
+[ipaclients]
+ipaclient1.ipadomain.local
+
+[ipaservers]
+ipa.ipadomain.local
+
+[ipaclient:vars]
+ipaclient_use_otp=yes
+```
+
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```shell
+$ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```
 
 ## Client Test 5
 
 Create hosts.client file for full auto-discovery using vault file for admin password
 
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    
-    [ipaservers]
-    ipa.ipadomain.local
-    
-    [ipaclient:vars]
-    ipaclient_domain=ipadomain.local
-    ipaclient_realm=IPADOMAIN.LOCAL
-    ipaadmin_principal=admin
-    ipaclient_use_otp=yes
-    ipaclient_kinit_attempts=3
-    ipaclient_mkhomedir=yes
+```ini
+[ipaclients]
+ipaclient1.ipadomain.local
+
+[ipaservers]
+ipa.ipadomain.local
+
+[ipaclient:vars]
+ipaclient_domain=ipadomain.local
+ipaclient_realm=IPADOMAIN.LOCAL
+ipaadmin_principal=admin
+ipaclient_use_otp=yes
+ipaclient_kinit_attempts=3
+ipaclient_mkhomedir=yes
+```
 ￼
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```shell
+$ ansible-playbook -vv -i hosts.client --vault-password-file t_pass.txt install-client.yml
+```
 
 ## Client Test 6
 
 Get IPA admin keytab on IPA server, copy to ansible host
 
-    ipa-getkeytab --retrieve -k ipaadmin.keytab -D 'cn=directory manager' -p admin -w <password>
-￼
+    $ ipa-getkeytab --retrieve -k ipaadmin.keytab -D 'cn=directory manager' -p admin -w <password>
+
 Use admin keytab in hosts file for OTP generation
 
-    [ipaclients]
-    - ipaclient1.ipadomain.local
-    + ipaclient1.ipadomain.local ipaadmin_keytab=ipaadmin.keytab
-    
-    [ipaclient:vars]
-    + ipaclient_use_otp=yes## 
+```diff
+  [ipaclients]
+- ipaclient1.ipadomain.local
++ ipaclient1.ipadomain.local ipaadmin_keytab=ipaadmin.keytab
+  
+  [ipaclient:vars]
++ ipaclient_use_otp=yes
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client install-client.yml 
+```shell
+$ ansible-playbook -vv -i hosts.client install-client.yml 
+```
 
 ## Client Test 7
 
 Use IPA admin keytab with OTP to repair existing configuration
 
-    [ipaclient:vars]
-    ipaclient_use_otp=yes
-    + ipaclient_allow_repair=yes
+```diff
+  [ipaclient:vars]
+  ipaclient_use_otp=yes
++ ipaclient_allow_repair=yes
+```
 
 Example: Move krb5.conf to /tmp
 
-    $ mv /etc/krb5.conf /tmp
+```shell
+$ mv /etc/krb5.conf /tmp
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.client install-client.yml 
+```shell
+$ ansible-playbook -vv -i hosts.client install-client.yml 
+```
 
 Example: Check krb5.conf
 
-    $ diff /tmp/krb5.conf /etc/krb5.conf
+```shell
+$ diff /tmp/krb5.conf /etc/krb5.conf
+```
 
 ## Replica Files
 
 install-replica.yml
 
-    ---
-    - name: Playbook to configure IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: present
+```yaml
+---
+- name: Playbook to configure IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: present
+```
 ￼
 uninstall-replica.yml
 
-    ---
-    - name: Playbook to unconfigure IPA replicas
-      hosts: ipareplicas
-      become: true
-     
-      roles:
-      - role: ipareplica
-        state: absent
+```yaml
+---
+- name: Playbook to unconfigure IPA replicas
+  hosts: ipareplicas
+  become: true
+ 
+  roles:
+  - role: ipareplica
+    state: absent
+```
 
 ## Replica Test 1
 
 Create hosts.replica file to install replica
 
-    [ipaservers]
-    ipa.ipadomain.local
-    
-    [ipareplicas]
-    ipareplica1.ipadomain.local
-    
-    [ipareplicas:vars]
-    ipaadmin_password=MyAdminPassword1
-    ipadm_password=MyDmPassword
-    #ipaclient_force_join=yes
+```ini
+[ipaservers]
+ipa.ipadomain.local
+
+[ipareplicas]
+ipareplica1.ipadomain.local
+
+[ipareplicas:vars]
+ipaadmin_password=MyAdminPassword1
+ipadm_password=MyDmPassword
+#ipaclient_force_join=yes
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.replica install-replica.yml
+```shell
+$ ansible-playbook -vv -i hosts.replica install-replica.yml
+```
 
 ## Cluster Files
 
 install-cluster.yml
 
-    ---
-    - name: Install IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: present
-    
-    - name: Install IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: present
-    
-    - name: Install IPA clients
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: present
+```yaml
+---
+- name: Install IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: present
+
+- name: Install IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: present
+
+- name: Install IPA clients
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: present
+```
 
 uninstall-cluster.yml
 
-    ---
-    - name: Uninstall IPA clients
-      hosts: ipaclients
-      become: true
-    
-      roles:
-      - role: ipaclient
-        state: absent
-    
-    - name: Uninstall IPA replicas
-      hosts: ipareplicas
-      become: true
-    
-      roles:
-      - role: ipareplica
-        state: absent
-    
-    - name: Uninstall IPA servers
-      hosts: ipaserver
-      become: true
-    
-      roles:
-      - role: ipaserver
-        state: absent
+```yaml
+---
+- name: Uninstall IPA clients
+  hosts: ipaclients
+  become: true
+
+  roles:
+  - role: ipaclient
+    state: absent
+
+- name: Uninstall IPA replicas
+  hosts: ipareplicas
+  become: true
+
+  roles:
+  - role: ipareplica
+    state: absent
+
+- name: Uninstall IPA servers
+  hosts: ipaserver
+  become: true
+
+  roles:
+  - role: ipaserver
+    state: absent
+```
 
 ## Cluster Test 1
 
 Create hosts.cluster file to install server and clients with admin and dirman password using existing DNS server
 
-    [ipaserver]
-    ipaserver.ipadomain.local
-    
-    [ipaserver:vars]
-    ipadm_password=MyDmPassword
-    
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    ipaclient2.ipadomain.local
-    ipaclient3.ipadomain.local
-    
-    [ipaclients:vars]
-    #ipaclient_use_otp=yes
-    
-    [ipa:children]
-    ipaserver
-    ipaclients
-    
-    [ipa:vars]
-    ipaadmin_password=MyAdminPassword
-    ipaserver_domain=ipadomain.local
-    ipaserver_realm=IPADOMAIN.LOCAL
+```ini
+[ipaserver]
+ipaserver.ipadomain.local
+
+[ipaserver:vars]
+ipadm_password=MyDmPassword
+
+[ipaclients]
+ipaclient1.ipadomain.local
+ipaclient2.ipadomain.local
+ipaclient3.ipadomain.local
+
+[ipaclients:vars]
+#ipaclient_use_otp=yes
+
+[ipa:children]
+ipaserver
+ipaclients
+
+[ipa:vars]
+ipaadmin_password=MyAdminPassword
+ipaserver_domain=ipadomain.local
+ipaserver_realm=IPADOMAIN.LOCAL
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```shell
+$ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```
 
 ## Cluster Test 2
 
 Create hosts.cluster file to install server and clients with admin and dirman password with enabling DNS server
 
-    [ipaserver]
-    ipaserver.ipadomain.local
-    
-    [ipaserver:vars]
-    ipadm_password=MyDmPassword
-    ipaserver_setup_dns=yes
-    ipaserver_auto_forwarders=yes
-    ipaserver_auto_reverse=yes
-    
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    ipaclient2.ipadomain.local
-    ipaclient3.ipadomain.local
-    
-    [ipaclients:vars]
-    ipaclient_use_otp=yes
-    
-    [ipa:children]
-    ipaserver
-    ipaclients
-    
-    [ipa:vars]
-    ipaadmin_password=MyAdminPassword
-    ipaserver_domain=ipadomain.local
-    ipaserver_realm=IPADOMAIN.LOCAL
+```ini
+[ipaserver]
+ipaserver.ipadomain.local
+
+[ipaserver:vars]
+ipadm_password=MyDmPassword
+ipaserver_setup_dns=yes
+ipaserver_auto_forwarders=yes
+ipaserver_auto_reverse=yes
+
+[ipaclients]
+ipaclient1.ipadomain.local
+ipaclient2.ipadomain.local
+ipaclient3.ipadomain.local
+
+[ipaclients:vars]
+ipaclient_use_otp=yes
+
+[ipa:children]
+ipaserver
+ipaclients
+
+[ipa:vars]
+ipaadmin_password=MyAdminPassword
+ipaserver_domain=ipadomain.local
+ipaserver_realm=IPADOMAIN.LOCAL
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```shell
+$ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```
 
 ## Cluster Test 3
 
 Create hosts.cluster file to install server, replicas and clients with admin and dirman password using existing DNS server
 
-    [ipaserver]
-    ipaserver.ipadomain.local
-    
-    [ipaserver:vars]
-    ipadm_password=MyDmPassword
-    
-    [ipareplicas]
-    ipareplica.ipadomain.local
-    
-    [ipareplicas:vars]
-    ipaclient_use_otp=yes
-    
-    [ipaclients]
-    ipaclient1.ipadomain.local
-    ipaclient2.ipadomain.local
-    ipaclient3.ipadomain.local
-    
-    [ipaclients:vars]
-    ipaclient_use_otp=yes
-    
-    [ipa:children]
-    ipaserver
-    ipareplicas
-    ipaclients
-    
-    [ipa:vars]
-    ipaadmin_password=MyAdminPassword
-    ipaserver_domain=ipadomain.local
-    ipaserver_realm=IPADOMAIN.LOCAL
+```ini
+[ipaserver]
+ipaserver.ipadomain.local
+
+[ipaserver:vars]
+ipadm_password=MyDmPassword
+
+[ipareplicas]
+ipareplica.ipadomain.local
+
+[ipareplicas:vars]
+ipaclient_use_otp=yes
+
+[ipaclients]
+ipaclient1.ipadomain.local
+ipaclient2.ipadomain.local
+ipaclient3.ipadomain.local
+
+[ipaclients:vars]
+ipaclient_use_otp=yes
+
+[ipa:children]
+ipaserver
+ipareplicas
+ipaclients
+
+[ipa:vars]
+ipaadmin_password=MyAdminPassword
+ipaserver_domain=ipadomain.local
+ipaserver_realm=IPADOMAIN.LOCAL
+```
 
 Run playbook
 
-    $ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```shell
+$ ansible-playbook -vv -i hosts.cluster install-cluster.yml
+```
