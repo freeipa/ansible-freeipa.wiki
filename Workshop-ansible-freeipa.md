@@ -75,11 +75,11 @@ Create hosts.server file to install server with admin and dirman password
 
 ```ini
 [ipaserver]
-ipaserver.ipadomain.local
+ipaserver.test.local
 
 [ipaserver:vars]
-ipaserver_domain=ipadomain.local
-ipaserver_realm=IPADOMAIN.LOCAL
+ipaserver_domain=test.local
+ipaserver_realm=TEST.LOCAL
 ipaadmin_password=MyAdminPassword
 ipadm_password=MyDmPassword
 
@@ -129,7 +129,7 @@ Create hosts.client file for full auto-discovery with admin principal and passwo
 
 ```ini
 [ipaclients]
-ipaclient1.ipadomain.local
+ipaclient1.test.local
 
 [ipaclients:vars]
 ipaadmin_principal=admin
@@ -148,7 +148,7 @@ Create hosts.client file for full auto-discovery using vault file for admin pass
 
 ```ini
 [ipaclients]
-ipaclient1.ipadomain.local
+ipaclient1.test.local
 ```
 
 Edit install-client.yml
@@ -187,7 +187,7 @@ Create hosts.client file for full auto-discovery using vault file for admin pass
 
 ```ini
 [ipaclients]
-ipaclient1.ipadomain.local
+ipaclient1.test.local
 
 [ipaclient:vars]
 ipaclient_use_otp=yes
@@ -204,7 +204,7 @@ Excerpt from output
 ```ini
 TASK [ipaclient : Install - Get a One-Time Password for client enrollment] ************
 task path: /root/ansible/ansible-freeip/roles/ipaclient/tasks/install.yml:61
-changed: [ipaclient1.mine.local -> ipa.mine.local] => {"censored": "the output has been 
+changed: [ipaclient1.test.local -> ipa.test.local] => {"censored": "the output has been 
 hidden due to the fact that 'no_log: true' was specified for this result"}
 ```
 
@@ -214,10 +214,10 @@ Create hosts.client file for full auto-discovery using vault file for admin pass
 
 ```ini
 [ipaclients]
-ipaclient1.ipadomain.local
+ipaclient1.test.local
 
 [ipaservers]
-ipa.ipadomain.local
+ipa.test.local
 
 [ipaclient:vars]
 ipaclient_use_otp=yes
@@ -235,14 +235,14 @@ Create hosts.client file for full auto-discovery using vault file for admin pass
 
 ```ini
 [ipaclients]
-ipaclient1.ipadomain.local
+ipaclient1.test.local
 
 [ipaservers]
-ipa.ipadomain.local
+ipa.test.local
 
 [ipaclient:vars]
-ipaclient_domain=ipadomain.local
-ipaclient_realm=IPADOMAIN.LOCAL
+ipaclient_domain=test.local
+ipaclient_realm=TEST.LOCAL
 ipaadmin_principal=admin
 ipaclient_use_otp=yes
 ipaclient_kinit_attempts=3
@@ -265,8 +265,8 @@ Use admin keytab in hosts file for OTP generation
 
 ```diff
   [ipaclients]
-- ipaclient1.ipadomain.local
-+ ipaclient1.ipadomain.local ipaadmin_keytab=ipaadmin.keytab
+- ipaclient1.test.local
++ ipaclient1.test.local ipaadmin_keytab=ipaadmin.keytab
   
   [ipaclient:vars]
 + ipaclient_use_otp=yes
@@ -340,10 +340,10 @@ Create hosts.replica file to install replica
 
 ```ini
 [ipaservers]
-ipa.ipadomain.local
+ipa.test.local
 
 [ipareplicas]
-ipareplica1.ipadomain.local
+ipareplica1.test.local
 
 [ipareplicas:vars]
 ipaadmin_password=MyAdminPassword1
@@ -423,15 +423,15 @@ Create hosts.cluster file to install server and clients with admin and dirman pa
 
 ```ini
 [ipaserver]
-ipaserver.ipadomain.local
+ipaserver.test.local
 
 [ipaserver:vars]
 ipadm_password=MyDmPassword
 
 [ipaclients]
-ipaclient1.ipadomain.local
-ipaclient2.ipadomain.local
-ipaclient3.ipadomain.local
+ipaclient1.test.local
+ipaclient2.test.local
+ipaclient3.test.local
 
 [ipaclients:vars]
 #ipaclient_use_otp=yes
@@ -442,8 +442,8 @@ ipaclients
 
 [ipa:vars]
 ipaadmin_password=MyAdminPassword
-ipaserver_domain=ipadomain.local
-ipaserver_realm=IPADOMAIN.LOCAL
+ipaserver_domain=test.local
+ipaserver_realm=TEST.LOCAL
 ```
 
 Run playbook
@@ -458,7 +458,7 @@ Create hosts.cluster file to install server and clients with admin and dirman pa
 
 ```ini
 [ipaserver]
-ipaserver.ipadomain.local
+ipaserver.test.local
 
 [ipaserver:vars]
 ipadm_password=MyDmPassword
@@ -467,9 +467,9 @@ ipaserver_auto_forwarders=yes
 ipaserver_auto_reverse=yes
 
 [ipaclients]
-ipaclient1.ipadomain.local
-ipaclient2.ipadomain.local
-ipaclient3.ipadomain.local
+ipaclient1.test.local
+ipaclient2.test.local
+ipaclient3.test.local
 
 [ipaclients:vars]
 ipaclient_use_otp=yes
@@ -480,8 +480,8 @@ ipaclients
 
 [ipa:vars]
 ipaadmin_password=MyAdminPassword
-ipaserver_domain=ipadomain.local
-ipaserver_realm=IPADOMAIN.LOCAL
+ipaserver_domain=test.local
+ipaserver_realm=TEST.LOCAL
 ```
 
 Run playbook
@@ -496,21 +496,21 @@ Create hosts.cluster file to install server, replicas and clients with admin and
 
 ```ini
 [ipaserver]
-ipaserver.ipadomain.local
+ipaserver.test.local
 
 [ipaserver:vars]
 ipadm_password=MyDmPassword
 
 [ipareplicas]
-ipareplica.ipadomain.local
+ipareplica.test.local
 
 [ipareplicas:vars]
 ipaclient_use_otp=yes
 
 [ipaclients]
-ipaclient1.ipadomain.local
-ipaclient2.ipadomain.local
-ipaclient3.ipadomain.local
+ipaclient1.test.local
+ipaclient2.test.local
+ipaclient3.test.local
 
 [ipaclients:vars]
 ipaclient_use_otp=yes
@@ -522,8 +522,8 @@ ipaclients
 
 [ipa:vars]
 ipaadmin_password=MyAdminPassword
-ipaserver_domain=ipadomain.local
-ipaserver_realm=IPADOMAIN.LOCAL
+ipaserver_domain=test.local
+ipaserver_realm=TEST.LOCAL
 ```
 
 Run playbook
